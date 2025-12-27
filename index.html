@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 타로 운세</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .screen {
+            display: none;
+            width: 100%;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .title {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #ffd700, #ff6b6b, #ffd700);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 3s ease infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #b8b8d1;
+            margin-bottom: 40px;
+        }
+
+        /* 입력 폼 스타일 */
+        .input-form {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            color: #ffd700;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #4a4a8a;
+            border-radius: 10px;
+            background: rgba(45, 45, 90, 0.8);
+            color: #fff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #ffd700;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.2);
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: #8888aa;
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .submit-btn {
+            background: linear-gradient(145deg, #ffd700, #ff8c00);
+            border: none;
+            border-radius: 25px;
+            padding: 15px 50px;
+            color: #1a1a2e;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(255, 215, 0, 0.3);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* 운세 선택 */
+        .fortune-types {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .fortune-btn {
+            background: linear-gradient(145deg, #2d2d5a, #1a1a3e);
+            border: 2px solid #4a4a8a;
+            border-radius: 15px;
+            padding: 20px 15px;
+            color: #fff;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .fortune-btn:hover {
+            transform: translateY(-5px);
+            border-color: #ffd700;
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.2);
+        }
+
+        .fortune-btn .emoji {
+            font-size: 2rem;
+        }
+
+        /* 사용자 정보 표시 */
+        .user-info-display {
+            background: rgba(45, 45, 90, 0.5);
+            border-radius: 10px;
+            padding: 15px 25px;
+            margin-bottom: 30px;
+            display: inline-block;
+        }
+
+        .user-info-display span {
+            color: #ffd700;
+            font-weight: bold;
+        }
+
+        /* 고민 입력 화면 */
+        .concern-section {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .concern-section .form-group {
+            text-align: center;
+        }
+
+        .concern-section label {
+            text-align: center;
+        }
+
+        .concern-hint {
+            color: #8888aa;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            line-height: 1.6;
+        }
+
+        /* 카드 수 선택 화면 */
+        .spread-title {
+            font-size: 1.5rem;
+            color: #ffd700;
+            margin-bottom: 20px;
+        }
+
+        .spread-options {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .spread-btn {
+            background: linear-gradient(145deg, #2d2d5a, #1a1a3e);
+            border: 2px solid #4a4a8a;
+            border-radius: 15px;
+            padding: 25px 35px;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .spread-btn:hover {
+            transform: translateY(-5px);
+            border-color: #ffd700;
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.2);
+        }
+
+        .spread-btn .spread-count {
+            font-size: 2.5rem;
+            color: #ffd700;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .spread-btn .spread-name {
+            font-size: 1rem;
+            color: #b8b8d1;
+        }
+
+        .spread-btn .spread-desc {
+            font-size: 0.85rem;
+            color: #8888aa;
+            margin-top: 5px;
+        }
+
+        /* 카드 선택 화면 */
+        .card-selection-header {
+            margin-bottom: 30px;
+        }
+
+        .selected-fortune {
+            font-size: 1.5rem;
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+
+        .instruction {
+            color: #b8b8d1;
+            font-size: 1rem;
+        }
+
+        .selected-count {
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 10px;
+            max-width: 900px;
+            margin: 20px auto;
+        }
+
+        .card {
+            aspect-ratio: 2/3;
+            background: linear-gradient(145deg, #4a4a8a, #2d2d5a);
+            border: 2px solid #6a6aaa;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '?';
+            font-size: 2.5rem;
+            color: #ffd700;
+        }
+
+        .card:hover:not(.selected):not(.disabled) {
+            transform: scale(1.05);
+            border-color: #ffd700;
+            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.3);
+        }
+
+        .card.selected {
+            background: linear-gradient(145deg, #ffd700, #ff8c00);
+            border-color: #fff;
+            transform: scale(1.1);
+        }
+
+        .card.selected::before {
+            content: '✓';
+            color: #1a1a2e;
+        }
+
+        .card.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .back-btn {
+            margin-top: 30px;
+            padding: 15px 40px;
+            background: transparent;
+            border: 2px solid #6a6aaa;
+            border-radius: 25px;
+            color: #b8b8d1;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            border-color: #ffd700;
+            color: #ffd700;
+        }
+
+        /* 결과 화면 */
+        .result-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .result-header {
+            background: rgba(45, 45, 90, 0.5);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .result-header .user-name {
+            font-size: 1.3rem;
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+
+        .result-header .user-concern {
+            color: #b8b8d1;
+            font-style: italic;
+            line-height: 1.6;
+        }
+
+        .result-title {
+            font-size: 2rem;
+            color: #ffd700;
+            margin-bottom: 30px;
+        }
+
+        .result-cards {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 40px;
+        }
+
+        .result-card {
+            background: linear-gradient(145deg, #2d2d5a, #1a1a3e);
+            border: 2px solid #6a6aaa;
+            border-radius: 15px;
+            padding: 25px;
+            width: 280px;
+            text-align: center;
+            animation: cardReveal 0.6s ease forwards;
+            opacity: 0;
+        }
+
+        .result-card.single {
+            width: 350px;
+        }
+
+        .result-card:nth-child(1) { animation-delay: 0.2s; }
+        .result-card:nth-child(2) { animation-delay: 0.5s; }
+        .result-card:nth-child(3) { animation-delay: 0.8s; }
+
+        @keyframes cardReveal {
+            from {
+                opacity: 0;
+                transform: rotateY(180deg) scale(0.5);
+            }
+            to {
+                opacity: 1;
+                transform: rotateY(0) scale(1);
+            }
+        }
+
+        .result-card .position {
+            font-size: 0.9rem;
+            color: #b8b8d1;
+            margin-bottom: 10px;
+        }
+
+        .result-card .card-emoji {
+            font-size: 4rem;
+            margin: 15px 0;
+        }
+
+        .result-card .card-name {
+            font-size: 1.4rem;
+            color: #ffd700;
+            margin-bottom: 5px;
+        }
+
+        .result-card .card-direction {
+            font-size: 0.9rem;
+            color: #ff6b6b;
+            margin-bottom: 10px;
+        }
+
+        .result-card .card-keywords {
+            font-size: 0.85rem;
+            color: #9999bb;
+            margin-bottom: 15px;
+        }
+
+        .result-card .card-meaning {
+            font-size: 0.95rem;
+            color: #e0e0e0;
+            line-height: 1.7;
+            text-align: left;
+        }
+
+        .overall-reading {
+            background: linear-gradient(145deg, #2d2d5a, #1a1a3e);
+            border: 2px solid #ffd700;
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 30px;
+            text-align: left;
+        }
+
+        .overall-reading h3 {
+            color: #ffd700;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            text-align: center;
+        }
+
+        .overall-reading p {
+            color: #e0e0e0;
+            line-height: 1.9;
+            font-size: 1.05rem;
+            white-space: pre-line;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn.primary {
+            background: linear-gradient(145deg, #ffd700, #ff8c00);
+            border: none;
+            color: #1a1a2e;
+            font-weight: bold;
+        }
+
+        .action-btn.secondary {
+            background: transparent;
+            border: 2px solid #6a6aaa;
+            color: #b8b8d1;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(255, 215, 0, 0.3);
+        }
+
+        /* 반응형 */
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2rem;
+            }
+
+            .fortune-types {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .cards-container {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .result-card {
+                width: 100%;
+                max-width: 320px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .cards-container {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .fortune-btn {
+                padding: 15px 10px;
+                font-size: 0.9rem;
+            }
+
+            .spread-options {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .input-form {
+                padding: 0 10px;
+            }
+        }
+
+        /* 로딩 애니메이션 */
+        .loading {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .loading.active {
+            display: flex;
+        }
+
+        .crystal-ball {
+            font-size: 5rem;
+            animation: float 2s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .loading-text {
+            color: #b8b8d1;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 시작 화면: 이름, 생년월일 입력 -->
+        <div id="start-screen" class="screen active">
+            <h1 class="title">2026 타로 운세</h1>
+            <p class="subtitle">새해 운세를 타로 카드로 확인해보세요</p>
+            <div class="input-form">
+                <div class="form-group">
+                    <label for="user-name">이름</label>
+                    <input type="text" id="user-name" placeholder="이름을 입력하세요" maxlength="20">
+                </div>
+                <div class="form-group">
+                    <label for="user-birth">생년월일</label>
+                    <input type="date" id="user-birth">
+                </div>
+                <button class="submit-btn" id="start-btn" disabled>시작하기</button>
+            </div>
+        </div>
+
+        <!-- 운세 선택 화면 -->
+        <div id="fortune-screen" class="screen">
+            <h2 class="spread-title">어떤 운을 보시겠어요?</h2>
+            <div class="user-info-display" id="user-info-display"></div>
+            <div class="fortune-types">
+                <button class="fortune-btn" data-fortune="newyear">
+                    <span class="emoji">🎊</span>
+                    <span>새해운</span>
+                </button>
+                <button class="fortune-btn" data-fortune="love">
+                    <span class="emoji">💕</span>
+                    <span>연애운</span>
+                </button>
+                <button class="fortune-btn" data-fortune="marriage">
+                    <span class="emoji">💒</span>
+                    <span>결혼운</span>
+                </button>
+                <button class="fortune-btn" data-fortune="study">
+                    <span class="emoji">📚</span>
+                    <span>학업운</span>
+                </button>
+                <button class="fortune-btn" data-fortune="business">
+                    <span class="emoji">💼</span>
+                    <span>사업운</span>
+                </button>
+                <button class="fortune-btn" data-fortune="wealth">
+                    <span class="emoji">💰</span>
+                    <span>재물운</span>
+                </button>
+                <button class="fortune-btn" data-fortune="health">
+                    <span class="emoji">💪</span>
+                    <span>건강운</span>
+                </button>
+            </div>
+            <button class="back-btn" id="back-to-start">← 처음으로</button>
+        </div>
+
+        <!-- 고민 입력 화면 -->
+        <div id="concern-screen" class="screen">
+            <h2 class="spread-title" id="concern-fortune-title"></h2>
+            <div class="user-info-display" id="concern-user-display"></div>
+            <div class="concern-section">
+                <div class="form-group">
+                    <label for="user-concern">무엇이 궁금하신가요?</label>
+                    <textarea id="user-concern" placeholder="현재 상황이나 알고 싶은 것을 자유롭게 적어주세요..."></textarea>
+                    <p class="concern-hint">예시: "올해 이직을 고민하고 있는데 좋은 결과가 있을까요?", "짝사랑하는 사람이 있는데 고백해도 될까요?"</p>
+                </div>
+                <button class="submit-btn" id="concern-submit-btn">카드 뽑으러 가기</button>
+            </div>
+            <button class="back-btn" id="back-to-fortune">← 운세 다시 선택</button>
+        </div>
+
+        <!-- 카드 수 선택 화면 -->
+        <div id="spread-screen" class="screen">
+            <h2 class="spread-title" id="spread-fortune-title"></h2>
+            <p class="subtitle">스프레드(배열)를 선택하세요</p>
+            <div class="spread-options">
+                <button class="spread-btn" data-spread="1">
+                    <span class="spread-count">1장</span>
+                    <span class="spread-name">원 카드</span>
+                    <span class="spread-desc">핵심 메시지</span>
+                </button>
+                <button class="spread-btn" data-spread="3">
+                    <span class="spread-count">3장</span>
+                    <span class="spread-name">쓰리 카드</span>
+                    <span class="spread-desc">과거 / 현재 / 미래</span>
+                </button>
+            </div>
+            <button class="back-btn" id="back-to-concern">← 이전으로</button>
+        </div>
+
+        <!-- 카드 선택 화면 -->
+        <div id="card-screen" class="screen">
+            <div class="card-selection-header">
+                <p class="selected-fortune" id="fortune-title"></p>
+                <p class="instruction">마음을 집중하고 끌리는 카드 <span class="selected-count" id="card-count-text">3장</span>을 선택하세요</p>
+                <p class="instruction" id="selection-status">선택: 0/3</p>
+            </div>
+            <div class="cards-container" id="cards-container"></div>
+            <button class="back-btn" id="back-to-spread">← 다시 선택하기</button>
+        </div>
+
+        <!-- 로딩 화면 -->
+        <div id="loading-screen" class="screen">
+            <div class="loading active">
+                <div class="crystal-ball">🔮</div>
+                <p class="loading-text" id="loading-text">카드를 해석하고 있습니다...</p>
+            </div>
+        </div>
+
+        <!-- 결과 화면 -->
+        <div id="result-screen" class="screen">
+            <div class="result-container">
+                <div class="result-header">
+                    <p class="user-name" id="result-user-name"></p>
+                    <p class="user-concern" id="result-user-concern"></p>
+                </div>
+                <h2 class="result-title" id="result-title"></h2>
+                <div class="result-cards" id="result-cards"></div>
+                <div class="overall-reading">
+                    <h3>종합 해석</h3>
+                    <p id="overall-reading"></p>
+                </div>
+                <div class="action-buttons">
+                    <button class="action-btn primary" id="same-fortune">같은 운세 다시 보기</button>
+                    <button class="action-btn secondary" id="new-fortune">다른 운세 보기</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 타로 카드 데이터 (메이저 아르카나 22장)
+        const tarotCards = [
+            {
+                id: 0,
+                name: "바보 (The Fool)",
+                emoji: "🃏",
+                keywords: ["새로운 시작", "자유", "모험", "순수", "가능성"],
+                upright: `바보 카드는 새로운 여정의 시작을 상징합니다. 지금 당신 앞에는 무한한 가능성이 펼쳐져 있습니다.
+
+과거의 두려움이나 걱정을 내려놓고, 어린아이처럼 순수한 마음으로 새로운 도전에 뛰어들 때입니다. 실패를 두려워하지 마세요.
+
+지금은 계획보다 직감을 따르고, 모험을 즐기며, 자유롭게 나아갈 시기입니다.`,
+                reversed: `역방향 바보 카드는 무모함과 경솔함에 대한 경고입니다.
+
+중요한 결정을 앞두고 있다면, 충동적으로 행동하기보다 한 발 물러서서 신중하게 생각해보세요.
+
+현실을 회피하고 있거나, 책임감 없이 행동하고 있지는 않은지 돌아보세요.`
+            },
+            {
+                id: 1,
+                name: "마법사 (The Magician)",
+                emoji: "🪄",
+                keywords: ["창조력", "의지력", "집중", "기술", "자원활용"],
+                upright: `마법사 카드는 당신이 원하는 것을 현실로 만들 수 있는 모든 도구와 능력을 이미 가지고 있음을 보여줍니다.
+
+하늘의 에너지를 땅으로 끌어내리는 마법사처럼, 당신의 아이디어와 비전을 실제 행동으로 옮길 때입니다.
+
+지금 가진 자원, 재능, 기술을 최대한 활용하세요. 자신감을 가지고 행동하면, 놀라운 결과를 만들어낼 수 있습니다.`,
+                reversed: `역방향 마법사는 재능의 낭비나 잠재력을 발휘하지 못하는 상황을 나타냅니다.
+
+능력이 있으면서도 자신감 부족으로 행동하지 못하고 있지는 않나요? 여러 일에 에너지를 분산시켜 아무것도 제대로 완수하지 못하고 있나요?
+
+속임수나 조작에 주의하세요. 진정성 없는 행동은 결국 좋지 않은 결과를 가져옵니다.`
+            },
+            {
+                id: 2,
+                name: "여사제 (The High Priestess)",
+                emoji: "🌙",
+                keywords: ["직관", "신비", "내면의 지혜", "잠재의식", "비밀"],
+                upright: `여사제는 내면의 목소리에 귀 기울일 것을 권합니다. 논리와 이성만으로는 알 수 없는 것들이 있습니다.
+
+지금은 명상, 꿈, 직관적 느낌에 주의를 기울여야 할 때입니다. 아직 드러나지 않은 정보가 있을 수 있으니, 성급하게 결론 짓지 마세요.
+
+고요한 시간을 가지고 내면을 들여다보세요. 당신 안에 이미 답이 있습니다.`,
+                reversed: `역방향 여사제는 직관을 무시하거나, 내면의 목소리를 듣지 못하는 상태를 나타냅니다.
+
+외부의 소음에 휩쓸려 자신의 진정한 감정이나 욕구를 알아차리지 못하고 있을 수 있습니다.
+
+감정적 혼란을 느낀다면, 잠시 멈추고 자신과 대화하는 시간을 가지세요.`
+            },
+            {
+                id: 3,
+                name: "여황제 (The Empress)",
+                emoji: "👑",
+                keywords: ["풍요", "모성", "창조력", "아름다움", "자연"],
+                upright: `여황제는 풍요와 번영, 창조의 에너지를 상징합니다. 삶의 모든 영역에서 성장과 결실을 기대할 수 있습니다.
+
+자연과 연결되고, 감각적인 즐거움을 누리며, 창조적 에너지를 표현할 시기입니다.
+
+사랑과 관계에서도 따뜻하고 풍요로운 에너지가 흐릅니다. 자신과 타인을 돌보는 데 마음을 쓰세요.`,
+                reversed: `역방향 여황제는 창조적 에너지의 막힘이나 자기 돌봄의 부족을 나타냅니다.
+
+다른 사람을 돌보느라 정작 자신을 소홀히 하고 있지는 않나요?
+
+풍요로움을 느끼지 못하거나, 창조적 영감이 막혀있다면, 자연 속에서 시간을 보내며 에너지를 충전하세요.`
+            },
+            {
+                id: 4,
+                name: "황제 (The Emperor)",
+                emoji: "🏰",
+                keywords: ["권위", "안정", "리더십", "구조", "보호"],
+                upright: `황제는 안정, 질서, 그리고 강력한 기반을 상징합니다. 지금은 체계를 세우고, 규율을 따르며, 책임감 있게 행동할 때입니다.
+
+리더십을 발휘하거나, 자신의 영역을 확립하고 보호해야 할 시기일 수 있습니다.
+
+목표를 향해 꾸준히 나아가는 인내와 끈기가 성공을 가져올 것입니다.`,
+                reversed: `역방향 황제는 지나친 통제욕이나 권위의 남용을 경고합니다.
+
+너무 완고하거나 융통성 없이 행동하고 있지는 않나요? 반대로 책임을 회피하거나 우유부단하게 행동하고 있나요?
+
+유연함과 단호함 사이에서 균형을 찾으세요.`
+            },
+            {
+                id: 5,
+                name: "교황 (The Hierophant)",
+                emoji: "📿",
+                keywords: ["전통", "지혜", "가르침", "영적 안내", "관습"],
+                upright: `교황은 전통적 가치와 영적 지혜를 상징합니다. 경험 많은 멘토나 스승의 가르침에 귀 기울일 때입니다.
+
+정규 교육, 종교적 가르침, 또는 오래된 관습과 전통에서 답을 찾을 수 있습니다.
+
+공동체의 일원으로서 역할을 다하고, 도덕적이고 윤리적인 선택을 하세요.`,
+                reversed: `역방향 교황은 관습에 대한 도전이나 새로운 길을 찾아야 할 필요성을 나타냅니다.
+
+기존의 규칙이나 전통이 더 이상 맞지 않을 수 있습니다. 자신만의 영적 경로나 개인적 신념을 탐구할 시기일 수 있습니다.
+
+권위에 맹목적으로 따르기보다, 스스로 생각하고 판단하는 용기가 필요합니다.`
+            },
+            {
+                id: 6,
+                name: "연인 (The Lovers)",
+                emoji: "💕",
+                keywords: ["사랑", "선택", "조화", "관계", "가치관"],
+                upright: `연인 카드는 사랑, 조화로운 관계, 그리고 중요한 선택을 상징합니다. 진정한 연결과 깊은 유대가 형성될 수 있습니다.
+
+이 카드는 단순한 로맨스를 넘어, 가치관의 일치와 진정한 파트너십을 나타냅니다.
+
+또한 중요한 선택의 갈림길에 서 있을 수 있습니다. 마음이 이끄는 대로, 자신의 가치관에 따라 선택하세요.`,
+                reversed: `역방향 연인은 관계의 불균형이나 가치관의 충돌을 나타냅니다.
+
+관계에서 소통의 어려움을 겪거나, 서로 다른 방향을 바라보고 있을 수 있습니다.
+
+중요한 결정을 앞두고 있다면, 유혹에 빠지거나 충동적으로 선택하지 않도록 주의하세요.`
+            },
+            {
+                id: 7,
+                name: "전차 (The Chariot)",
+                emoji: "⚔️",
+                keywords: ["승리", "의지력", "결단력", "전진", "통제"],
+                upright: `전차는 강력한 의지와 결단력으로 장애물을 극복하고 승리를 쟁취하는 것을 상징합니다.
+
+지금은 망설이지 말고 앞으로 나아가야 할 때입니다. 목표를 향해 집중하고, 상반된 힘들을 조화롭게 다스리며 전진하세요.
+
+어려움이 있더라도 포기하지 마세요. 자신감과 결의를 가지고 행동하면 반드시 목표에 도달할 수 있습니다.`,
+                reversed: `역방향 전차는 방향 상실이나 통제력 부족을 나타냅니다.
+
+목표가 불분명하거나, 여러 방향으로 에너지가 분산되어 진전이 없을 수 있습니다.
+
+잠시 멈추어 방향을 재설정하세요. 무엇이 정말 중요한지 명확히 하고, 에너지를 집중하세요.`
+            },
+            {
+                id: 8,
+                name: "힘 (Strength)",
+                emoji: "🦁",
+                keywords: ["용기", "인내", "내면의 힘", "자제력", "연민"],
+                upright: `힘 카드는 물리적 힘이 아닌 내면의 힘, 용기, 그리고 인내를 상징합니다.
+
+어려운 상황에서도 침착함을 유지하고, 부드러움으로 강함을 다스리세요. 분노나 공포에 휩쓸리지 않는 자제력이 진정한 힘입니다.
+
+자신을 믿으세요. 당신 안에는 어떤 도전도 이겨낼 수 있는 힘이 있습니다.`,
+                reversed: `역방향 힘 카드는 자기 의심, 불안, 또는 내면의 힘을 잃은 상태를 나타냅니다.
+
+자신감이 부족하거나, 두려움에 압도당하고 있을 수 있습니다.
+
+자신의 가치를 인정하고, 작은 성공부터 시작하여 자신감을 회복하세요.`
+            },
+            {
+                id: 9,
+                name: "은둔자 (The Hermit)",
+                emoji: "🏔️",
+                keywords: ["성찰", "내면 탐구", "지혜", "고독", "안내"],
+                upright: `은둔자는 내면의 여행과 자기 성찰의 시간을 상징합니다. 바쁜 세상에서 벗어나 홀로 있는 시간이 필요합니다.
+
+지금은 외부의 조언보다 내면의 지혜를 찾아야 할 때입니다. 명상, 일기 쓰기, 자연 속 산책 등을 통해 자신과 대화하세요.
+
+삶의 의미와 방향에 대해 깊이 생각해보세요. 당신 안에서 빛나는 진실을 발견하게 될 것입니다.`,
+                reversed: `역방향 은둔자는 지나친 고립이나 내면 탐구의 회피를 나타냅니다.
+
+혼자만의 시간이 너무 길어져 세상과 단절되어 있거나, 반대로 혼자 있는 것을 두려워하고 있을 수 있습니다.
+
+균형이 필요합니다. 내면의 성찰과 세상과의 연결 사이에서 적절한 조화를 찾으세요.`
+            },
+            {
+                id: 10,
+                name: "운명의 수레바퀴 (Wheel of Fortune)",
+                emoji: "🎡",
+                keywords: ["변화", "운명", "순환", "기회", "전환점"],
+                upright: `운명의 수레바퀴는 삶의 순환과 변화를 상징합니다. 바퀴가 돌듯이, 상황이 변하고 있습니다.
+
+새로운 기회가 찾아오고 있습니다. 운이 따르는 시기이니, 기회가 왔을 때 잡을 준비를 하세요.
+
+변화는 자연스러운 것임을 받아들이세요. 좋은 시기도, 어려운 시기도 영원히 지속되지 않습니다.`,
+                reversed: `역방향 운명의 수레바퀴는 불운이나 예상치 못한 역경을 나타낼 수 있습니다.
+
+계획대로 일이 풀리지 않거나, 외부 요인으로 인해 어려움을 겪을 수 있습니다. 하지만 이 또한 지나갈 것입니다.
+
+변화에 저항하기보다 유연하게 대처하세요. 어려운 시기에도 교훈을 찾고, 다시 상승할 준비를 하세요.`
+            },
+            {
+                id: 11,
+                name: "정의 (Justice)",
+                emoji: "⚖️",
+                keywords: ["공정", "진실", "균형", "책임", "인과응보"],
+                upright: `정의 카드는 진실, 공정함, 그리고 인과의 법칙을 상징합니다. 당신이 뿌린 대로 거두게 될 것입니다.
+
+법적 문제나 계약과 관련된 일이 공정하게 해결될 수 있습니다. 진실이 밝혀지고, 정당한 결과가 나올 것입니다.
+
+결정을 내릴 때 편견 없이 객관적으로 판단하세요. 책임감 있게 행동하고, 정직하게 처신하면 좋은 결과가 따를 것입니다.`,
+                reversed: `역방향 정의는 불공정함, 부정직, 또는 책임 회피를 나타냅니다.
+
+부당한 대우를 받거나, 정의롭지 못한 상황에 처해있을 수 있습니다.
+
+책임을 인정하고 바로잡을 기회가 있다면 행동하세요. 장기적으로 정직함이 최선입니다.`
+            },
+            {
+                id: 12,
+                name: "매달린 사람 (The Hanged Man)",
+                emoji: "🙃",
+                keywords: ["희생", "새로운 관점", "기다림", "내려놓음", "중단"],
+                upright: `매달린 사람은 멈춤, 희생, 그리고 관점의 전환을 상징합니다. 때로는 아무것도 하지 않는 것이 가장 현명한 행동입니다.
+
+지금은 무리하게 밀어붙이기보다 기다리고 관찰할 때입니다. 익숙한 방식을 내려놓고, 완전히 다른 각도에서 상황을 바라보세요.
+
+잠시 멈추어 있는 것처럼 보여도, 내면에서는 중요한 변화가 일어나고 있습니다.`,
+                reversed: `역방향 매달린 사람은 불필요한 희생이나 변화에 대한 저항을 나타냅니다.
+
+자신을 너무 희생하고 있거나, 반대로 필요한 희생을 거부하고 있을 수 있습니다.
+
+때로는 과감하게 행동해야 할 때가 있습니다. 더 이상 기다리는 것이 의미 없다면, 새로운 선택을 할 용기를 내세요.`
+            },
+            {
+                id: 13,
+                name: "죽음 (Death)",
+                emoji: "🦋",
+                keywords: ["변화", "끝과 시작", "변환", "해방", "재탄생"],
+                upright: `죽음 카드는 물리적 죽음이 아닌, 큰 변화와 변환을 상징합니다. 무언가가 끝나고 있지만, 이는 새로운 시작을 위한 것입니다.
+
+낡은 것을 놓아보내야 새로운 것이 들어올 수 있습니다. 관계, 직업, 습관, 또는 자아의 일부가 변화하고 있을 수 있습니다.
+
+변화를 두려워하지 마세요. 나비가 되기 위해 애벌레가 죽어야 하듯, 이 변환은 더 나은 모습으로 재탄생하기 위한 과정입니다.`,
+                reversed: `역방향 죽음은 변화에 대한 저항이나 끝내지 못하는 상황을 나타냅니다.
+
+이미 끝난 것에 매달리고 있거나, 필요한 변화를 받아들이지 못하고 있을 수 있습니다.
+
+저항하면 할수록 더 힘들어집니다. 자연스러운 변화의 흐름에 몸을 맡기세요.`
+            },
+            {
+                id: 14,
+                name: "절제 (Temperance)",
+                emoji: "🏺",
+                keywords: ["균형", "조화", "인내", "절도", "통합"],
+                upright: `절제는 균형, 조화, 그리고 중용의 덕을 상징합니다. 극단을 피하고 적절한 균형을 찾는 것이 중요합니다.
+
+서로 다른 요소들을 조화롭게 섞어 새로운 것을 만들어낼 수 있습니다. 인내심을 가지고 천천히 진행하세요.
+
+일과 휴식, 주고받음, 이성과 감정 사이에서 균형을 찾으세요.`,
+                reversed: `역방향 절제는 불균형, 과도함, 또는 극단적인 행동을 나타냅니다.
+
+한쪽으로 너무 치우쳐 있거나, 조급하게 결과를 원하고 있을 수 있습니다.
+
+균형을 회복하세요. 무엇이든 적당히가 중요합니다. 극단을 피하고 조화를 찾으세요.`
+            },
+            {
+                id: 15,
+                name: "악마 (The Devil)",
+                emoji: "😈",
+                keywords: ["유혹", "집착", "속박", "그림자", "물질주의"],
+                upright: `악마 카드는 집착, 중독, 또는 자기 파괴적인 패턴에 얽매여 있음을 나타냅니다. 무엇에 사로잡혀 있나요?
+
+물질적 욕망, 유해한 관계, 나쁜 습관 등이 당신을 옭아매고 있을 수 있습니다. 하지만 사슬은 느슨합니다 - 원하면 벗어날 수 있습니다.
+
+자신의 그림자 면을 직시하세요. 무엇이 당신을 속박하고 있는지 인식하는 것이 해방의 첫 걸음입니다.`,
+                reversed: `역방향 악마는 속박에서 벗어남, 또는 해방을 향한 첫 걸음을 상징합니다.
+
+중독이나 나쁜 패턴에서 벗어나려는 시도를 하고 있거나, 이미 해방되었을 수 있습니다.
+
+지금이 변화할 기회입니다. 자유를 향해 나아가세요.`
+            },
+            {
+                id: 16,
+                name: "탑 (The Tower)",
+                emoji: "🗼",
+                keywords: ["급변", "붕괴", "해방", "깨달음", "각성"],
+                upright: `탑은 갑작스러운 변화, 충격적인 사건, 또는 기존 구조의 붕괴를 상징합니다. 예상치 못한 일이 일어날 수 있습니다.
+
+처음에는 파괴적으로 느껴지겠지만, 이 변화는 필요한 것입니다. 거짓된 기반 위에 세워진 것은 무너져야 진정한 것이 세워질 수 있습니다.
+
+이 순간을 깨달음의 기회로 삼으세요. 번개처럼 찾아오는 진실은 고통스럽지만 해방을 가져옵니다.`,
+                reversed: `역방향 탑은 변화를 피하려는 시도나, 불가피한 붕괴를 지연시키는 것을 나타냅니다.
+
+피할 수 없는 변화를 막으려 하고 있나요? 천천히 붕괴가 일어나고 있을 수 있습니다.
+
+큰 충격을 피하기 위해 스스로 필요한 변화를 시작하세요.`
+            },
+            {
+                id: 17,
+                name: "별 (The Star)",
+                emoji: "⭐",
+                keywords: ["희망", "영감", "평화", "치유", "재생"],
+                upright: `별 카드는 희망, 치유, 그리고 밝은 미래를 상징합니다. 어두운 시기를 지나 이제 빛이 보입니다.
+
+우주가 당신을 인도하고 있습니다. 영감을 따르고, 꿈을 믿으세요. 지금은 희망을 품고 미래를 향해 나아갈 시기입니다.
+
+마음의 평화와 영적 연결을 느낄 수 있습니다. 상처가 치유되고, 새로운 에너지가 흘러들어옵니다.`,
+                reversed: `역방향 별은 희망의 상실, 낙담, 또는 영감의 부재를 나타냅니다.
+
+절망감을 느끼거나, 미래에 대한 믿음을 잃었을 수 있습니다. 하지만 별은 구름에 가려져도 여전히 빛나고 있습니다.
+
+작은 것에서 희망을 찾으세요. 지금은 힘들어도, 이 시기가 지나면 다시 빛을 볼 수 있습니다.`
+            },
+            {
+                id: 18,
+                name: "달 (The Moon)",
+                emoji: "🌕",
+                keywords: ["환상", "직관", "불안", "잠재의식", "혼란"],
+                upright: `달 카드는 직관, 꿈, 그리고 잠재의식의 영역을 상징합니다. 모든 것이 분명하지 않은 시기입니다.
+
+환상과 현실을 구분하기 어려울 수 있습니다. 두려움이나 불안이 있을 수 있지만, 이는 내면을 탐구할 기회이기도 합니다.
+
+직감에 귀 기울이되, 환상에 속지 마세요. 시간이 지나면 안개가 걷히고 진실이 드러날 것입니다.`,
+                reversed: `역방향 달은 혼란이 걷히고 진실이 드러남을 나타냅니다.
+
+불안과 두려움이 감소하고, 상황이 명확해지고 있습니다. 속임수나 환상에서 벗어나게 됩니다.
+
+억눌린 감정이나 무의식적 두려움이 표면으로 올라올 수 있습니다. 이를 직면하고 처리할 용기를 가지세요.`
+            },
+            {
+                id: 19,
+                name: "태양 (The Sun)",
+                emoji: "☀️",
+                keywords: ["성공", "기쁨", "활력", "낙관", "명확함"],
+                upright: `태양은 가장 긍정적인 카드 중 하나입니다. 성공, 기쁨, 활력, 그리고 밝은 에너지가 당신을 감싸고 있습니다.
+
+모든 것이 명확해지고, 목표가 이루어집니다. 자신감을 가지고 빛나세요. 어두웠던 시기가 끝나고 따뜻한 햇살이 비칩니다.
+
+아이처럼 순수한 기쁨을 느끼세요. 성취와 인정이 따르고, 활력이 넘치는 시기입니다.`,
+                reversed: `역방향 태양도 여전히 긍정적이지만, 그 빛이 다소 가려져 있습니다.
+
+성공이나 기쁨이 지연되거나, 기대만큼 만족스럽지 않을 수 있습니다.
+
+하지만 걱정하지 마세요. 구름이 잠시 태양을 가려도, 곧 다시 빛날 것입니다.`
+            },
+            {
+                id: 20,
+                name: "심판 (Judgement)",
+                emoji: "📯",
+                keywords: ["부활", "각성", "재평가", "결단", "해방"],
+                upright: `심판 카드는 각성, 재평가, 그리고 새로운 부르심을 상징합니다. 과거를 되돌아보고 정리할 시간입니다.
+
+중요한 결정이나 평가의 시기가 왔습니다. 과거의 행동에 대한 결과가 나타나고, 새로운 시작을 위한 기회가 주어집니다.
+
+자신을 용서하고, 과거에서 배우며, 새롭게 일어서세요. 더 높은 목적을 향해 부르심에 응답할 때입니다.`,
+                reversed: `역방향 심판은 자기 의심, 과거에 대한 집착, 또는 결단의 회피를 나타냅니다.
+
+자신을 너무 가혹하게 판단하거나, 과거의 실수에서 벗어나지 못하고 있을 수 있습니다.
+
+자신에게 너무 엄격하지 마세요. 과거의 교훈을 받아들이되, 집착하지 말고 앞으로 나아가세요.`
+            },
+            {
+                id: 21,
+                name: "세계 (The World)",
+                emoji: "🌍",
+                keywords: ["완성", "성취", "통합", "여행", "새로운 사이클"],
+                upright: `세계 카드는 타로의 마지막 카드로, 완성과 성취를 상징합니다. 한 사이클이 완료되고, 목표가 달성됩니다.
+
+모든 조각이 맞아 떨어지고, 조화와 통합을 경험합니다. 당신이 노력해온 모든 것이 결실을 맺습니다.
+
+축하할 시간입니다! 성취를 누리세요. 그리고 곧 새로운 여정이 시작될 것입니다.`,
+                reversed: `역방향 세계는 미완성, 지연, 또는 마무리 짓지 못한 일을 나타냅니다.
+
+거의 다 왔지만 마지막 단계에서 막혀있거나, 완성을 앞두고 두려움을 느끼고 있을 수 있습니다.
+
+끝까지 마무리하세요. 완성 직전에 포기하지 마세요. 조금만 더 나아가면 목표에 도달합니다.`
+            }
+        ];
+
+        // 운세별 데이터
+        const fortuneData = {
+            newyear: { name: "2026년 새해운", emoji: "🎊", positions: ["올해의 시작", "올해의 흐름", "올해의 결실"] },
+            love: { name: "연애운", emoji: "💕", positions: ["현재 상황", "조언/장애물", "미래 전망"] },
+            marriage: { name: "결혼운", emoji: "💒", positions: ["현재 인연", "결혼 과정", "결혼 생활"] },
+            study: { name: "학업운", emoji: "📚", positions: ["현재 실력", "학습 방법", "시험/결과"] },
+            business: { name: "사업운", emoji: "💼", positions: ["현재 상황", "전략/조언", "사업 전망"] },
+            wealth: { name: "재물운", emoji: "💰", positions: ["현재 재정", "재물 흐름", "재물 전망"] },
+            health: { name: "건강운", emoji: "💪", positions: ["현재 건강", "주의할 점", "건강 전망"] }
+        };
+
+        // 상태 관리
+        let userData = {
+            name: '',
+            birth: '',
+            age: 0
+        };
+        let currentFortune = null;
+        let userConcern = '';
+        let selectedCards = [];
+        let shuffledDeck = [];
+        let cardCount = 3;
+
+        // DOM 요소
+        const startScreen = document.getElementById('start-screen');
+        const fortuneScreen = document.getElementById('fortune-screen');
+        const concernScreen = document.getElementById('concern-screen');
+        const spreadScreen = document.getElementById('spread-screen');
+        const cardScreen = document.getElementById('card-screen');
+        const loadingScreen = document.getElementById('loading-screen');
+        const resultScreen = document.getElementById('result-screen');
+
+        // 나이 계산
+        function calculateAge(birthDate) {
+            const today = new Date();
+            const birth = new Date(birthDate);
+            let age = today.getFullYear() - birth.getFullYear();
+            const monthDiff = today.getMonth() - birth.getMonth();
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+                age--;
+            }
+            return age;
+        }
+
+        // 띠 계산
+        function getZodiac(year) {
+            const zodiacs = ['원숭이', '닭', '개', '돼지', '쥐', '소', '호랑이', '토끼', '용', '뱀', '말', '양'];
+            return zodiacs[year % 12];
+        }
+
+        // 별자리 계산
+        function getConstellation(month, day) {
+            const constellations = [
+                { name: '염소자리', end: [1, 19] },
+                { name: '물병자리', end: [2, 18] },
+                { name: '물고기자리', end: [3, 20] },
+                { name: '양자리', end: [4, 19] },
+                { name: '황소자리', end: [5, 20] },
+                { name: '쌍둥이자리', end: [6, 21] },
+                { name: '게자리', end: [7, 22] },
+                { name: '사자자리', end: [8, 22] },
+                { name: '처녀자리', end: [9, 22] },
+                { name: '천칭자리', end: [10, 23] },
+                { name: '전갈자리', end: [11, 22] },
+                { name: '사수자리', end: [12, 21] },
+                { name: '염소자리', end: [12, 31] }
+            ];
+
+            for (let i = 0; i < constellations.length; i++) {
+                if (month < constellations[i].end[0] ||
+                    (month === constellations[i].end[0] && day <= constellations[i].end[1])) {
+                    return constellations[i].name;
+                }
+            }
+            return '염소자리';
+        }
+
+        // 화면 전환
+        function showScreen(screen) {
+            [startScreen, fortuneScreen, concernScreen, spreadScreen, cardScreen, loadingScreen, resultScreen].forEach(s => {
+                s.classList.remove('active');
+            });
+            screen.classList.add('active');
+        }
+
+        // Fisher-Yates 셔플
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        // 카드 덱 초기화
+        function initializeDeck() {
+            shuffledDeck = shuffleArray(tarotCards).map(card => ({
+                ...card,
+                isReversed: Math.random() < 0.3
+            }));
+            selectedCards = [];
+            renderCards();
+            updateSelectionStatus();
+        }
+
+        // 카드 렌더링
+        function renderCards() {
+            const container = document.getElementById('cards-container');
+            container.innerHTML = '';
+            shuffledDeck.forEach((card, index) => {
+                const cardElement = document.createElement('div');
+                cardElement.className = 'card';
+                cardElement.dataset.index = index;
+                cardElement.addEventListener('click', () => selectCard(index));
+                container.appendChild(cardElement);
+            });
+        }
+
+        // 카드 선택
+        function selectCard(index) {
+            const container = document.getElementById('cards-container');
+            const cardElement = container.children[index];
+
+            if (cardElement.classList.contains('selected')) {
+                cardElement.classList.remove('selected');
+                selectedCards = selectedCards.filter(i => i !== index);
+            } else if (selectedCards.length < cardCount) {
+                cardElement.classList.add('selected');
+                selectedCards.push(index);
+            }
+
+            updateSelectionStatus();
+
+            if (selectedCards.length === cardCount) {
+                setTimeout(() => showResult(), 500);
+            }
+        }
+
+        // 선택 상태 업데이트
+        function updateSelectionStatus() {
+            document.getElementById('selection-status').textContent = `선택: ${selectedCards.length}/${cardCount}`;
+
+            const container = document.getElementById('cards-container');
+            Array.from(container.children).forEach((card, index) => {
+                if (selectedCards.length >= cardCount && !selectedCards.includes(index)) {
+                    card.classList.add('disabled');
+                } else {
+                    card.classList.remove('disabled');
+                }
+            });
+        }
+
+        // 개인화된 해석 생성
+        function generatePersonalizedReading(cards) {
+            const fortune = fortuneData[currentFortune];
+            const birth = new Date(userData.birth);
+            const zodiac = getZodiac(birth.getFullYear());
+            const constellation = getConstellation(birth.getMonth() + 1, birth.getDate());
+
+            let reading = `${userData.name}님 (${userData.age}세, ${zodiac}띠, ${constellation})의 ${fortune.name}을 살펴보았습니다.\n\n`;
+
+            if (userConcern) {
+                reading += `"${userConcern}"\n\n이 질문에 대해 카드가 전하는 메시지입니다.\n\n`;
+            }
+
+            if (cardCount === 1) {
+                const card = cards[0];
+                reading += `선택하신 "${card.name}" 카드는 ${card.isReversed ? '역방향' : '정방향'}으로 나왔습니다.\n\n`;
+                reading += `이 카드의 핵심 키워드는 "${card.keywords.slice(0, 3).join(', ')}"입니다.\n\n`;
+
+                if (userConcern) {
+                    reading += `${userData.name}님의 고민과 연결지어 보면, `;
+                    if (card.isReversed) {
+                        reading += `현재 상황에서 주의가 필요한 부분이 있습니다. ${card.keywords[0]}에 대해 다시 한번 생각해보시고, 신중하게 접근하시는 것이 좋겠습니다.\n\n`;
+                    } else {
+                        reading += `${card.keywords[0]}의 에너지가 당신을 도울 것입니다. 자신감을 가지고 나아가세요.\n\n`;
+                    }
+                }
+
+                reading += `2026년 ${zodiac}띠인 ${userData.name}님에게 이 카드는 특별한 의미를 가집니다. `;
+                reading += `${constellation}의 특성과 어우러져 ${card.keywords[1]}의 에너지가 더욱 강하게 작용할 것입니다.\n\n`;
+                reading += `이 카드의 메시지를 마음에 새기시고, 중요한 순간마다 떠올려보세요.`;
+            } else {
+                // 3장 해석
+                reading += `【 첫 번째 카드: ${fortune.positions[0]} 】\n`;
+                reading += `"${cards[0].name}" (${cards[0].isReversed ? '역방향' : '정방향'})\n`;
+                reading += `→ ${cards[0].keywords[0]}의 에너지가 현재 상황을 지배하고 있습니다. `;
+                reading += cards[0].isReversed ?
+                    `이 부분에서 약간의 어려움이나 막힘이 있을 수 있습니다.\n\n` :
+                    `좋은 흐름이 시작되고 있습니다.\n\n`;
+
+                reading += `【 두 번째 카드: ${fortune.positions[1]} 】\n`;
+                reading += `"${cards[1].name}" (${cards[1].isReversed ? '역방향' : '정방향'})\n`;
+                reading += `→ ${cards[1].keywords[1]}이(가) 중요한 조언입니다. `;
+                reading += cards[1].isReversed ?
+                    `이 부분을 개선하면 상황이 나아질 것입니다.\n\n` :
+                    `이 방향으로 나아가시면 됩니다.\n\n`;
+
+                reading += `【 세 번째 카드: ${fortune.positions[2]} 】\n`;
+                reading += `"${cards[2].name}" (${cards[2].isReversed ? '역방향' : '정방향'})\n`;
+                reading += `→ ${cards[2].keywords[2]}이(가) 미래의 결과를 암시합니다. `;
+                reading += cards[2].isReversed ?
+                    `원하는 결과를 위해 추가적인 노력이 필요합니다.\n\n` :
+                    `긍정적인 결과가 기대됩니다.\n\n`;
+
+                if (userConcern) {
+                    reading += `【 ${userData.name}님의 고민에 대한 답 】\n`;
+                    reading += `세 장의 카드를 종합해보면, `;
+
+                    const positiveCount = cards.filter(c => !c.isReversed).length;
+                    if (positiveCount >= 2) {
+                        reading += `전체적으로 긍정적인 흐름이 보입니다. `;
+                        reading += `${cards.find(c => !c.isReversed).keywords[0]}의 에너지를 믿고 나아가세요. `;
+                    } else {
+                        reading += `신중함이 필요한 시기입니다. `;
+                        reading += `서두르지 말고 차분하게 상황을 지켜보시는 것이 좋겠습니다. `;
+                    }
+                    reading += `\n\n`;
+                }
+
+                reading += `${userData.age}세 ${zodiac}띠, ${constellation}인 ${userData.name}님! `;
+                reading += `2026년에는 ${cards[0].keywords[0]}을(를) 기반으로 `;
+                reading += `${cards[2].keywords[0]}을(를) 향해 나아가시길 바랍니다. `;
+                reading += `카드가 전하는 지혜를 마음에 새기세요.`;
+            }
+
+            return reading;
+        }
+
+        // 결과 표시
+        function showResult() {
+            showScreen(loadingScreen);
+            document.getElementById('loading-text').textContent = `${userData.name}님의 카드를 해석하고 있습니다...`;
+
+            setTimeout(() => {
+                const fortune = fortuneData[currentFortune];
+                const drawnCards = selectedCards.map(i => shuffledDeck[i]);
+
+                // 헤더 정보
+                document.getElementById('result-user-name').textContent =
+                    `${userData.name}님의 ${fortune.name}`;
+                document.getElementById('result-user-concern').textContent =
+                    userConcern ? `"${userConcern}"` : '';
+
+                document.getElementById('result-title').textContent = `${fortune.emoji} 카드 해석`;
+
+                // 카드 표시
+                const resultCardsContainer = document.getElementById('result-cards');
+                resultCardsContainer.innerHTML = '';
+                drawnCards.forEach((card, index) => {
+                    const cardDiv = document.createElement('div');
+                    cardDiv.className = cardCount === 1 ? 'result-card single' : 'result-card';
+                    const position = cardCount === 1 ? '핵심 메시지' : fortune.positions[index];
+                    cardDiv.innerHTML = `
+                        <div class="position">${position}</div>
+                        <div class="card-emoji" style="${card.isReversed ? 'transform: rotate(180deg);' : ''}">${card.emoji}</div>
+                        <div class="card-name">${card.name}</div>
+                        <div class="card-direction">${card.isReversed ? '역방향' : '정방향'}</div>
+                        <div class="card-keywords">${card.keywords.join(' / ')}</div>
+                        <div class="card-meaning">${card.isReversed ? card.reversed : card.upright}</div>
+                    `;
+                    resultCardsContainer.appendChild(cardDiv);
+                });
+
+                // 개인화된 종합 해석
+                document.getElementById('overall-reading').textContent = generatePersonalizedReading(drawnCards);
+
+                showScreen(resultScreen);
+            }, 2500);
+        }
+
+        // 이벤트 리스너
+        const userNameInput = document.getElementById('user-name');
+        const userBirthInput = document.getElementById('user-birth');
+        const startBtn = document.getElementById('start-btn');
+
+        function validateStartForm() {
+            const nameValid = userNameInput.value.trim().length > 0;
+            const birthValid = userBirthInput.value.length > 0;
+            startBtn.disabled = !(nameValid && birthValid);
+        }
+
+        userNameInput.addEventListener('input', validateStartForm);
+        userBirthInput.addEventListener('input', validateStartForm);
+
+        startBtn.addEventListener('click', () => {
+            userData.name = userNameInput.value.trim();
+            userData.birth = userBirthInput.value;
+            userData.age = calculateAge(userData.birth);
+
+            const birth = new Date(userData.birth);
+            const zodiac = getZodiac(birth.getFullYear());
+            const constellation = getConstellation(birth.getMonth() + 1, birth.getDate());
+
+            document.getElementById('user-info-display').innerHTML =
+                `<span>${userData.name}</span>님 (${userData.age}세, ${zodiac}띠, ${constellation})`;
+
+            showScreen(fortuneScreen);
+        });
+
+        document.querySelectorAll('.fortune-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentFortune = btn.dataset.fortune;
+                const fortune = fortuneData[currentFortune];
+
+                document.getElementById('concern-fortune-title').textContent =
+                    `${fortune.emoji} ${fortune.name}`;
+                document.getElementById('concern-user-display').innerHTML =
+                    document.getElementById('user-info-display').innerHTML;
+
+                showScreen(concernScreen);
+            });
+        });
+
+        document.getElementById('concern-submit-btn').addEventListener('click', () => {
+            userConcern = document.getElementById('user-concern').value.trim();
+            const fortune = fortuneData[currentFortune];
+            document.getElementById('spread-fortune-title').textContent =
+                `${fortune.emoji} ${fortune.name}`;
+            showScreen(spreadScreen);
+        });
+
+        document.querySelectorAll('.spread-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                cardCount = parseInt(btn.dataset.spread);
+                const fortune = fortuneData[currentFortune];
+                document.getElementById('fortune-title').textContent =
+                    `${fortune.emoji} ${fortune.name}`;
+                document.getElementById('card-count-text').textContent = `${cardCount}장`;
+                initializeDeck();
+                showScreen(cardScreen);
+            });
+        });
+
+        document.getElementById('back-to-start').addEventListener('click', () => {
+            showScreen(startScreen);
+        });
+
+        document.getElementById('back-to-fortune').addEventListener('click', () => {
+            showScreen(fortuneScreen);
+        });
+
+        document.getElementById('back-to-concern').addEventListener('click', () => {
+            showScreen(concernScreen);
+        });
+
+        document.getElementById('back-to-spread').addEventListener('click', () => {
+            showScreen(spreadScreen);
+        });
+
+        document.getElementById('same-fortune').addEventListener('click', () => {
+            document.getElementById('user-concern').value = userConcern;
+            initializeDeck();
+            showScreen(cardScreen);
+        });
+
+        document.getElementById('new-fortune').addEventListener('click', () => {
+            document.getElementById('user-concern').value = '';
+            userConcern = '';
+            showScreen(fortuneScreen);
+        });
+    </script>
+</body>
+</html>
